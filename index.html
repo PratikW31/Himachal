@@ -1129,7 +1129,7 @@
   <div id="toast-box" class="toast-box" role="status" aria-live="polite"></div>
 
   <!-- Direct Local MP3 Autoplay (Put your MP3 as mp3/song.mp3 in your GitHub/Vercel repo!) -->
-  <audio id="bgMusic" src="./mp3/song.mp3" autoplay loop preload="auto" playsinline style="display: none;"></audio>
+  <audio id="bgMusic" src="https://raw.githubusercontent.com/PratikW31/Himachal/main/MP3/song.mp3" autoplay loop preload="auto" playsinline style="display: none;"></audio>
 
   <!-- Sticky Top Navigation Bar -->
   <header class="top-header">
@@ -1620,6 +1620,8 @@
          ======================================================================== */
       const bgMusic = document.getElementById("bgMusic");
       const MP3_PATHS = [
+        "https://raw.githubusercontent.com/PratikW31/Himachal/main/MP3/song.mp3",
+        "./MP3/song.mp3",
         "./mp3/song.mp3",
         "./song.mp3",
         "./on-my-way.mp3",
