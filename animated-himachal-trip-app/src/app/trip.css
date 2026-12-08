@@ -1,0 +1,46 @@
+/* Snowfall */
+.snowflake {
+  position: absolute;
+  top: -20px;
+  color: #ffffff;
+  text-shadow: 0 0 4px rgba(255, 255, 255, 0.9);
+  animation-name: snow-fall;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  user-select: none;
+}
+
+@keyframes snow-fall {
+  0% { transform: translate3d(0, -5vh, 0) rotate(0deg); }
+  50% { transform: translate3d(20px, 50vh, 0) rotate(180deg); }
+  100% { transform: translate3d(-10px, 110vh, 0) rotate(360deg); }
+}
+
+/* Cartoon character motion */
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.bob { animation: bob 0.8s ease-in-out infinite; }
+
+@keyframes swing-a {
+  0%, 100% { transform: rotate(-28deg); }
+  50% { transform: rotate(28deg); }
+}
+@keyframes swing-b {
+  0%, 100% { transform: rotate(28deg); }
+  50% { transform: rotate(-28deg); }
+}
+.leg-a, .arm-a { transform-origin: top center; animation: swing-a 0.45s ease-in-out infinite; }
+.leg-b, .arm-b { transform-origin: top center; animation: swing-b 0.45s ease-in-out infinite; }
+
+/* Clouds drifting */
+@keyframes drift {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.cloud-drift { animation: drift 40s linear infinite; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .snowflake, .bob, .leg-a, .leg-b, .arm-a, .arm-b, .cloud-drift { animation: none; }
+}
