@@ -1338,7 +1338,7 @@
           <div class="qr-frame" id="qr-frame-container">
             <img
               id="payment-qr-img"
-              src="./Payment/QR.png"
+              src="https://raw.githubusercontent.com/PratikW31/Himachal/main/Payment/QR.PNG"
               alt="UPI Payment QR Code for ₹2,000 Advance"
               referrerpolicy="no-referrer"
             />
@@ -2305,13 +2305,11 @@
          5. ₹2,000 ADVANCE QR PAYMENT GATE & ONE-TIME Name_XX ACCESS CODE
          ======================================================================== */
       const qrImg = document.getElementById("payment-qr-img");
-      const QR_ID = "10y_O5APQ2BfwnKCvn2CmoqBep2iT7qAD";
       const qrUrls = [
-        "./Payment/QR.png",
-        "./payment/QR.png",
-        "./QR.png",
-        `https://drive.google.com/thumbnail?id=${QR_ID}&sz=w600`,
-        `https://lh3.googleusercontent.com/d/${QR_ID}=s600`
+        "https://raw.githubusercontent.com/PratikW31/Himachal/main/Payment/QR.PNG?v=" + Date.now(),
+        "https://raw.githubusercontent.com/PratikW31/Himachal/main/Payment/QR.png?v=" + Date.now(),
+        "./Payment/QR.PNG?v=" + Date.now(),
+        "./Payment/QR.png?v=" + Date.now()
       ];
       let qrAttempt = 0;
 
@@ -2342,6 +2340,7 @@
       }
 
       qrImg.referrerPolicy = "no-referrer";
+      qrImg.src = qrUrls[0];
       qrImg.onerror = function () {
         qrAttempt++;
         if (qrAttempt < qrUrls.length) {
