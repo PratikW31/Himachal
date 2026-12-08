@@ -1,2 +1,0 @@
-# Himachal
-Friends Group Trip
