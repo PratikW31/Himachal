@@ -1,0 +1,2689 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HIMACHAL EXPEDITION — 8 Friends, One Epic Snow Odyssey</title>
+  <style>
+    /* ==========================================================================
+       DESIGN TOKENS & ALPINE NIGHT THEME
+       ========================================================================== */
+    :root {
+      --bg-deep: #040812;
+      --bg-surface: rgba(12, 22, 40, 0.88);
+      --bg-card: rgba(16, 28, 52, 0.94);
+      --border-glass: rgba(148, 197, 255, 0.2);
+      --border-glow: rgba(56, 189, 248, 0.52);
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent-ice: #38bdf8;
+      --accent-cyan: #22d3ee;
+      --accent-gold: #fbbf24;
+      --accent-emerald: #34d399;
+      --accent-rose: #fb7185;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --shadow-card: 0 18px 42px -12px rgba(2, 6, 23, 0.85);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+      background:
+        radial-gradient(circle at 18% 8%, rgba(56, 189, 248, 0.18) 0%, transparent 42%),
+        radial-gradient(circle at 82% 14%, rgba(251, 191, 36, 0.12) 0%, transparent 38%),
+        linear-gradient(180deg, #060d1a 0%, #0b1830 50%, #0f1f3d 100%);
+      color: var(--text-main);
+      min-height: 100vh;
+      overflow-x: hidden;
+      line-height: 1.55;
+      padding-bottom: 40px;
+    }
+
+    /* ==========================================================================
+       1. CONTINUOUS 60 FPS SNOWFALL CANVAS (NO STOP BUTTON)
+       ========================================================================== */
+    #snowCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* ==========================================================================
+       TOP STICKY HEADER
+       ========================================================================== */
+    .top-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(6, 12, 24, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border-glass);
+      padding: 10px 16px;
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #0284c7, #22d3ee);
+      display: grid;
+      place-items: center;
+      font-size: 20px;
+      box-shadow: 0 0 20px rgba(56, 189, 248, 0.45);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      background: linear-gradient(90deg, #ffffff, #7dd3fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .brand-sub {
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+    }
+
+    .header-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-glass);
+      background: rgba(15, 23, 42, 0.92);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 700;
+      padding: 9px 13px;
+      border-radius: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: transform 0.16s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      border-color: var(--border-glow);
+      box-shadow: 0 6px 18px rgba(14, 165, 233, 0.24);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      border-color: #fde68a;
+      color: #090d16;
+      font-weight: 800;
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #10b981);
+      border-color: #a7f3d0;
+      color: #04130d;
+      font-weight: 800;
+    }
+
+    /* ==========================================================================
+       MAIN CONTAINER & HERO
+       ========================================================================== */
+    .container {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 22px 16px;
+      position: relative;
+      z-index: 10;
+    }
+
+    .hero-banner {
+      background: linear-gradient(135deg, rgba(14, 27, 51, 0.94), rgba(9, 18, 36, 0.96));
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 26px 22px;
+      margin-bottom: 28px;
+      box-shadow: var(--shadow-card);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.18), transparent 55%);
+      pointer-events: none;
+    }
+
+    .hero-top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hero-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #7dd3fc;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+
+    .hero-title {
+      font-size: clamp(1.65rem, 4vw, 2.7rem);
+      font-weight: 900;
+      line-height: 1.15;
+      margin-bottom: 10px;
+      background: linear-gradient(95deg, #ffffff 0%, #bae6fd 50%, #38bdf8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .hero-desc {
+      color: var(--text-muted);
+      max-width: 840px;
+      font-size: 0.95rem;
+      margin-bottom: 18px;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 12px;
+    }
+
+    .stat-chip {
+      background: rgba(6, 12, 24, 0.72);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 12px 14px;
+    }
+
+    .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .stat-value {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #f8fafc;
+      margin-top: 2px;
+    }
+
+    /* ==========================================================================
+       SECTION HEADINGS
+       ========================================================================== */
+    .section-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-size: 1.32rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #f8fafc;
+    }
+
+    .section-badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.14);
+      color: #7dd3fc;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    /* ==========================================================================
+       3. ALL 8 SQUAD MEMBERS AS PUBG MOBILE HIMACHAL PLAYERS
+       ========================================================================== */
+    .squad-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 34px;
+    }
+
+    @media (max-width: 539px) {
+      .squad-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+      }
+    }
+
+    .squad-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 10px 10px 16px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+      min-width: 0;
+      overflow: hidden;
+    }
+
+    .squad-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--border-glow);
+      box-shadow: 0 22px 44px -12px rgba(14, 165, 233, 0.38);
+    }
+
+    /* Illustrated Alpine Stage + Unobstructed Real Face + Chibi Winter Parka */
+    .avatar-assembly {
+      width: 100%;
+      height: 204px;
+      border-radius: 14px;
+      background:
+        radial-gradient(circle at 50% 34%, rgba(56, 189, 248, 0.22), rgba(7, 14, 28, 0.94) 74%);
+      border: 1px solid rgba(148, 197, 255, 0.16);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+      padding-top: 22px;
+      margin-bottom: 10px;
+      overflow: hidden;
+    }
+
+    .avatar-assembly::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(circle at 18% 22%, rgba(255, 255, 255, 0.55) 1.5px, transparent 2px),
+        radial-gradient(circle at 82% 18%, rgba(255, 255, 255, 0.45) 1.5px, transparent 2px),
+        radial-gradient(circle at 14% 58%, rgba(125, 211, 252, 0.5) 1.5px, transparent 2px),
+        radial-gradient(circle at 86% 52%, rgba(253, 224, 71, 0.45) 1.5px, transparent 2px);
+      pointer-events: none;
+    }
+
+    .hat-layer {
+      position: absolute;
+      top: 0px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 118px;
+      height: 34px;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    .face-ring {
+      width: 116px;
+      height: 116px;
+      border-radius: 50%;
+      border: 3px solid #38bdf8;
+      background: #0f172a;
+      overflow: hidden;
+      position: relative;
+      z-index: 6;
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.78), 0 0 0 3px rgba(9, 15, 29, 0.94);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+
+    .face-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+
+    .body-layer {
+      width: 210px;
+      max-width: 100%;
+      height: 82px;
+      margin-top: -8px;
+      position: relative;
+      z-index: 3;
+      pointer-events: none;
+      flex-shrink: 0;
+    }
+
+    .body-layer svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      overflow: visible;
+    }
+
+    .member-name {
+      font-size: 1.02rem;
+      font-weight: 800;
+      color: #ffffff;
+      margin-bottom: 4px;
+    }
+
+    .member-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.15);
+      border: 1px solid rgba(251, 191, 36, 0.42);
+      color: #fde68a;
+      margin-bottom: 7px;
+      max-width: 100%;
+    }
+
+    .member-bio {
+      font-size: 0.76rem;
+      color: #cbd5e1;
+      line-height: 1.42;
+    }
+
+    @keyframes ghostFloat {
+      0%, 100% { transform: translateY(0px) rotate(-4deg); }
+      50% { transform: translateY(-6px) rotate(4deg); }
+    }
+
+    .anim-ghost {
+      animation: ghostFloat 2.4s ease-in-out infinite;
+    }
+
+    /* ==========================================================================
+       4. ALWAYS-VISIBLE INTERACTIVE MAP OF INDIA & HIMACHAL ROUTE
+       ========================================================================== */
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      box-shadow: var(--shadow-card);
+      margin-bottom: 32px;
+    }
+
+    .map-grid {
+      display: grid;
+      grid-template-columns: 1.1fr 0.9fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 920px) {
+      .map-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .india-map-box {
+      background: radial-gradient(circle at 50% 25%, rgba(56, 189, 248, 0.16), rgba(4, 9, 20, 0.96));
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .india-svg {
+      width: 100%;
+      height: auto;
+      max-height: 490px;
+      display: block;
+      margin: 0 auto;
+      transition: transform 0.25s ease;
+    }
+
+    .map-zoom-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .map-mode-pill {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: #bae6fd;
+    }
+
+    @keyframes dashRoute {
+      to {
+        stroke-dashoffset: -36;
+      }
+    }
+
+    .route-animated {
+      stroke-dasharray: 8 6;
+      animation: dashRoute 1.4s linear infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.24); }
+    }
+
+    .pulse-dot {
+      animation: pulseDot 1.6s ease-in-out infinite;
+    }
+
+    /* Sleek Traveling Squad Portrait Badge on India Map */
+    .map-squad-convoy {
+      position: absolute;
+      transform: translate(-50%, -50%);
+      background: rgba(6, 12, 24, 0.94);
+      border: 2px solid #fbbf24;
+      border-radius: 999px;
+      padding: 4px 10px 4px 4px;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.8), 0 0 18px rgba(251, 191, 36, 0.4);
+      pointer-events: none;
+      z-index: 6;
+    }
+
+    .convoy-spotlight {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid #38bdf8;
+      overflow: hidden;
+      background: #0f172a;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .convoy-spotlight img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+      display: block;
+    }
+
+    .convoy-mini-strip {
+      display: flex;
+      align-items: center;
+    }
+
+    .convoy-mini-dot {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid #090d16;
+      overflow: hidden;
+      margin-left: -6px;
+      background: #1e293b;
+      display: grid;
+      place-items: center;
+    }
+
+    .convoy-mini-dot:first-child {
+      margin-left: 0;
+    }
+
+    .convoy-mini-dot img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 18%;
+    }
+
+    .convoy-tag {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: #fde68a;
+      white-space: nowrap;
+    }
+
+    .telemetry-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .telemetry-readout {
+      background: rgba(6, 12, 24, 0.85);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .telemetry-title {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-cyan);
+      font-weight: 800;
+      margin-bottom: 4px;
+    }
+
+    .telemetry-main {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .telemetry-sub {
+      font-size: 0.83rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .stops-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 8px;
+    }
+
+    .stop-btn {
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid var(--border-glass);
+      border-radius: 11px;
+      padding: 10px;
+      color: var(--text-main);
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .stop-btn:hover,
+    .stop-btn.active {
+      border-color: var(--accent-cyan);
+      background: rgba(14, 116, 144, 0.32);
+      box-shadow: 0 0 14px rgba(34, 211, 238, 0.25);
+    }
+
+    .stop-btn-name {
+      font-size: 0.83rem;
+      font-weight: 800;
+      display: block;
+    }
+
+    .stop-btn-alt {
+      font-size: 0.71rem;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       5. ₹2,000 ADVANCE QR PAYMENT GATE & ONE-TIME Name_XX ACCESS CODE
+       ========================================================================== */
+    .gate-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 22px;
+      align-items: start;
+    }
+
+    @media (max-width: 880px) {
+      .gate-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .qr-box {
+      background: rgba(6, 12, 24, 0.85);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      text-align: center;
+    }
+
+    .qr-frame {
+      width: 220px;
+      height: 220px;
+      margin: 12px auto;
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 10px;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+      overflow: hidden;
+    }
+
+    .qr-frame img,
+    .qr-frame svg {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .form-box {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .input-control {
+      width: 100%;
+      background: rgba(6, 12, 24, 0.94);
+      border: 1px solid var(--border-glass);
+      border-radius: 11px;
+      padding: 10px 12px;
+      color: #ffffff;
+      font-size: 0.9rem;
+      outline: none;
+    }
+
+    .input-control:focus {
+      border-color: var(--accent-cyan);
+      box-shadow: 0 0 0 3px rgba(34, 211, 238, 0.16);
+    }
+
+    .golden-code-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.24), rgba(217, 119, 6, 0.36));
+      border: 2px solid #fbbf24;
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      color: #fef3c7;
+      box-shadow: 0 0 24px rgba(251, 191, 36, 0.32);
+    }
+
+    .golden-code-banner.visible {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .code-highlight {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 1.2rem;
+      font-weight: 900;
+      color: #fde047;
+      background: rgba(9, 13, 22, 0.82);
+      padding: 4px 10px;
+      border-radius: 8px;
+      letter-spacing: 0.05em;
+    }
+
+    .verify-divider {
+      border-top: 1px dashed var(--border-glass);
+      padding-top: 14px;
+      margin-top: 4px;
+    }
+
+    .verify-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .verify-row .input-control {
+      flex: 1 1 180px;
+    }
+
+    /* ==========================================================================
+       6. UNLOCKED EXPEDITION VAULT (VOLVO + ₹16K LEDGER + POLAROID VAULT)
+       ========================================================================== */
+    .unlocked-section {
+      display: none;
+    }
+
+    .unlocked-section.active {
+      display: block;
+      animation: fadeSlideUp 0.45s ease;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .volvo-stage {
+      background:
+        linear-gradient(180deg, #071122 0%, #122646 56%, #e2e8f0 57%, #f8fafc 100%);
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-md);
+      padding: 18px 14px 14px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .volvo-route-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 16px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .volvo-stop-pill {
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(6, 12, 24, 0.85);
+      border: 1px solid rgba(56, 189, 248, 0.42);
+      color: #e0f2fe;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .volvo-stop-pill.active,
+    .volvo-stop-pill:hover {
+      background: #0284c7;
+      border-color: #fde047;
+      color: #ffffff;
+    }
+
+    @keyframes busDrive {
+      0%, 100% { transform: translate(0px, 0px); }
+      25% { transform: translate(3px, -3px); }
+      50% { transform: translate(0px, 0px); }
+      75% { transform: translate(-3px, -3px); }
+    }
+
+    .volvo-bus {
+      max-width: 860px;
+      margin: 8px auto 4px;
+      background: linear-gradient(180deg, #f8fafc 0%, #cbd5e1 100%);
+      border: 3px solid #0f172a;
+      border-radius: 26px 38px 14px 14px;
+      padding: 12px 16px 14px;
+      box-shadow: 0 14px 26px rgba(2, 6, 23, 0.45);
+      position: relative;
+      animation: busDrive 1.6s ease-in-out infinite;
+    }
+
+    .volvo-stripe {
+      background: linear-gradient(90deg, #0284c7, #38bdf8, #f59e0b);
+      color: #090d16;
+      font-size: 0.72rem;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      padding: 4px 12px;
+      border-radius: 999px;
+      display: inline-block;
+      margin-bottom: 10px;
+    }
+
+    .volvo-windows {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 520px) {
+      .volvo-windows {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    .bus-window {
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 6px 4px;
+      text-align: center;
+    }
+
+    .bus-deck-tag {
+      font-size: 0.56rem;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #38bdf8;
+      text-transform: uppercase;
+      margin-bottom: 3px;
+    }
+
+    .bus-window-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      margin: 0 auto 3px;
+      overflow: hidden;
+      border: 2px solid #38bdf8;
+      background: #1e293b;
+      display: grid;
+      place-items: center;
+    }
+
+    .bus-window-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 20%;
+    }
+
+    .bus-window-name {
+      font-size: 0.66rem;
+      font-weight: 800;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .volvo-wheels {
+      display: flex;
+      justify-content: space-between;
+      padding: 0 48px;
+      margin-top: -8px;
+    }
+
+    .wheel {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: #0f172a;
+      border: 4px solid #64748b;
+    }
+
+    .ledger-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .ledger-item {
+      background: rgba(6, 12, 24, 0.82);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-pill-paid {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border: 1px solid rgba(16, 185, 129, 0.45);
+    }
+
+    .status-pill-pending {
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(251, 191, 36, 0.16);
+      color: #fde68a;
+      border: 1px solid rgba(251, 191, 36, 0.4);
+    }
+
+    .memory-form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .polaroid-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
+      gap: 18px;
+      margin-top: 18px;
+    }
+
+    .polaroid-card {
+      background: #f8fafc;
+      color: #0f172a;
+      border-radius: 12px;
+      padding: 12px 12px 16px;
+      box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45);
+      cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+
+    .polaroid-card:hover {
+      transform: rotate(-1.5deg) scale(1.02);
+    }
+
+    .polaroid-img {
+      width: 100%;
+      height: 190px;
+      object-fit: cover;
+      border-radius: 8px;
+      background: #cbd5e1;
+      display: block;
+      margin-bottom: 10px;
+    }
+
+    .polaroid-caption {
+      font-size: 0.86rem;
+      font-weight: 800;
+      color: #0f172a;
+      margin-bottom: 5px;
+      line-height: 1.35;
+    }
+
+    .polaroid-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #475569;
+    }
+
+    /* ==========================================================================
+       MODALS & TOAST NOTIFICATION
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: #0d172a;
+      border: 1px solid var(--border-glow);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      width: 100%;
+      max-width: 460px;
+      box-shadow: 0 24px 48px rgba(0, 0, 0, 0.78);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.08rem;
+      font-weight: 800;
+    }
+
+    .toast-box {
+      position: fixed;
+      top: 76px;
+      right: 16px;
+      z-index: 90;
+      background: rgba(13, 23, 42, 0.96);
+      border: 1px solid var(--accent-cyan);
+      color: #f8fafc;
+      padding: 11px 16px;
+      border-radius: 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.65);
+      opacity: 0;
+      transform: translateY(-10px);
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      max-width: 340px;
+    }
+
+    .toast-box.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Continuous 60 FPS Snowfall Canvas -->
+  <canvas id="snowCanvas" aria-hidden="true"></canvas>
+
+  <!-- Toast Notification Banner (Zero alert()/confirm()) -->
+  <div id="toast-box" class="toast-box" role="status" aria-live="polite"></div>
+
+  <!-- Direct Local MP3 Autoplay (Put your MP3 as mp3/song.mp3 in your GitHub/Vercel repo!) -->
+  <audio id="bgMusic" src="./mp3/song.mp3" autoplay loop preload="auto" playsinline style="display: none;"></audio>
+
+  <!-- Sticky Top Navigation Bar -->
+  <header class="top-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">🏔️</div>
+        <div>
+          <div class="brand-title">SNOW ODYSSEY</div>
+          <div class="brand-sub">22nd Jan – 31st Jan • Mumbai → Himachal • 8 Friends</div>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <button id="settings-open-btn" class="btn" type="button" title="Google Drive Payment Folder Auto-Sync">
+          ⚙️
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Hero Overview -->
+    <section class="hero-banner">
+      <div class="hero-top-row">
+        <div class="hero-pill">❄️ Mumbai → Chandigarh → Shimla → Kullu → Manali → Solang → Kasol → Rohtang</div>
+      </div>
+
+      <h1 class="hero-title">Chasing Blizzards &amp; Peaks. 8 Wild Souls.</h1>
+      <p class="hero-desc">
+        From 22nd Jan to 31st Jan, eight best mates ride overnight trains from Mumbai and tackle -10°C Rohtang snow walls, Shimla pine ridges, Kullu rapids, Manali nights, Solang skies, and Kasol stars. Track our live train ride across India, lock your spot with a ₹2,000 advance (est. ~₹16,000 / person) to claim your one-time Name_XX pass, and open the Volvo Cruiser &amp; Memory Vault.
+      </p>
+
+      <div class="hero-stats">
+        <div class="stat-chip">
+          <div class="stat-label">Trip Dates</div>
+          <div class="stat-value">22nd Jan – 31st Jan</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-label">Travel Crew</div>
+          <div class="stat-value">8 Himachal Explorers</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-label">Est. Expense / Person</div>
+          <div class="stat-value">~₹16,000 (₹2,000 Advance)</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-label">Highest Drop Zone</div>
+          <div class="stat-value">13,058 ft (Rohtang Pass)</div>
+        </div>
+        <div class="stat-chip">
+          <div class="stat-label">Vault Status</div>
+          <div class="stat-value" id="hero-vault-status">🔒 Locked (₹2K Advance)</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 1: ALL 8 SQUAD MEMBERS AS PUBG MOBILE HIMACHAL PLAYERS
+         ======================================================================== -->
+    <section aria-labelledby="squad-heading">
+      <div class="section-header">
+        <h2 id="squad-heading" class="section-title">
+          <span>🏔️</span> The 8-Member Himachal Snow Crew
+        </h2>
+        <span class="section-badge">Official 8-Traveler Roster</span>
+      </div>
+      <div id="squad-grid" class="squad-grid"></div>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 2: ALWAYS-VISIBLE INTERACTIVE MAP OF INDIA & HIMACHAL ROUTE
+         ======================================================================== -->
+    <section class="panel-card" aria-labelledby="map-heading">
+      <div class="section-header">
+        <h2 id="map-heading" class="section-title">
+          <span>🗺️</span> Live India Route &amp; Himalayan Drop Zones
+        </h2>
+        <span class="section-badge">Mumbai → Chandigarh → Himachal Circuit</span>
+      </div>
+
+      <div class="map-grid">
+        <div class="india-map-box" id="india-map-box">
+          <div class="map-zoom-controls">
+            <span class="map-mode-pill" id="map-view-mode">🌍 Overall India → Himachal View</span>
+          </div>
+
+          <!-- Sleek Traveling Squad Portrait Pill on India Map -->
+          <div class="map-squad-convoy" id="map-squad-convoy" style="left: 27%; top: 52%;">
+            <div class="convoy-spotlight" id="convoy-spotlight">
+              <img id="convoy-spotlight-img" alt="Squad Traveler" referrerpolicy="no-referrer" />
+            </div>
+            <div>
+              <div class="convoy-tag" id="convoy-leg-label">🚂 Mumbai → Chandigarh Train</div>
+              <div class="convoy-mini-strip" id="convoy-mini-strip"></div>
+            </div>
+          </div>
+
+          <svg class="india-svg" viewBox="0 0 420 460" role="img" aria-label="Interactive Map of India showing Mumbai to Chandigarh train route and Himachal circuit">
+            <defs>
+              <linearGradient id="indiaFill" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#1e3a5f" />
+                <stop offset="45%" stop-color="#0f2342" />
+                <stop offset="100%" stop-color="#09152b" />
+              </linearGradient>
+              <linearGradient id="snowCap" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#ffffff" />
+                <stop offset="100%" stop-color="#7dd3fc" />
+              </linearGradient>
+            </defs>
+
+            <!-- Map of India Silhouette -->
+            <path
+              d="M158,24 L184,18 L206,32 L212,56 L228,72 L218,92 L244,108 L286,126 L328,124 L356,112 L378,126 L362,152 L344,158 L334,144 L302,148 L288,172 L268,194 L256,222 L232,252 L212,292 L196,346 L182,408 L172,426 L160,404 L144,344 L126,282 L114,234 L82,216 L66,194 L88,176 L72,158 L98,142 L124,122 L134,88 L148,54 Z"
+              fill="url(#indiaFill)"
+              stroke="#38bdf8"
+              stroke-width="2.2"
+              stroke-linejoin="round"
+            />
+
+            <!-- Snow-Capped Himalayan Peaks Crown -->
+            <polygon points="154,54 172,26 190,54" fill="url(#snowCap)" opacity="0.92" />
+            <polygon points="174,64 196,30 218,64" fill="url(#snowCap)" opacity="0.95" />
+            <polygon points="198,74 218,44 238,74" fill="url(#snowCap)" opacity="0.88" />
+
+            <!-- Express Train Route: Mumbai -> Chandigarh -->
+            <path
+              d="M114,238 Q132,165 168,94"
+              fill="none"
+              stroke="#fbbf24"
+              stroke-width="3.4"
+              class="route-animated"
+            />
+
+            <!-- Himachal Volvo Circuit -->
+            <path
+              d="M168,94 L182,84 L188,73 L192,64 L189,57 L203,68 L195,50"
+              fill="none"
+              stroke="#22d3ee"
+              stroke-width="3"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            />
+
+            <!-- Mumbai -->
+            <g class="pulse-dot" style="transform-origin: 114px 238px;">
+              <circle cx="114" cy="238" r="6.5" fill="#fbbf24" stroke="#090d16" stroke-width="2" />
+            </g>
+            <text x="52" y="242" fill="#fde68a" font-size="11" font-weight="800">MUMBAI</text>
+
+            <!-- Chandigarh -->
+            <circle cx="168" cy="94" r="5.5" fill="#38bdf8" stroke="#090d16" stroke-width="1.8" />
+            <text x="98" y="98" fill="#bae6fd" font-size="10" font-weight="800">CHANDIGARH</text>
+
+            <!-- Shimla -->
+            <circle cx="182" cy="84" r="4.3" fill="#34d399" />
+            <text x="190" y="88" fill="#a7f3d0" font-size="9.5" font-weight="700">Shimla</text>
+
+            <!-- Kullu & Manali -->
+            <circle cx="192" cy="64" r="4.5" fill="#34d399" />
+            <text x="200" y="62" fill="#a7f3d0" font-size="9.5" font-weight="700">Kullu / Manali</text>
+
+            <!-- Solang Valley -->
+            <circle cx="189" cy="57" r="3.8" fill="#38bdf8" />
+
+            <!-- Kasol -->
+            <circle cx="203" cy="68" r="4.2" fill="#c084fc" />
+            <text x="211" y="75" fill="#e9d5ff" font-size="9" font-weight="700">Kasol</text>
+
+            <!-- Rohtang Pass -->
+            <g class="pulse-dot" style="transform-origin: 195px 50px;">
+              <circle cx="195" cy="50" r="5.5" fill="#fb7185" stroke="#ffffff" stroke-width="1.5" />
+            </g>
+            <text x="199" y="43" fill="#fecdd3" font-size="10" font-weight="800">ROHTANG PASS ❄️</text>
+          </svg>
+        </div>
+
+        <div class="telemetry-panel">
+          <div class="telemetry-readout">
+            <div class="telemetry-title" id="telemetry-tag">STAGE 1 EXPRESS TRAIN JOURNEY • 1,650 KM</div>
+            <div class="telemetry-main" id="telemetry-title">Mumbai → Chandigarh (Express Train)</div>
+            <div class="telemetry-sub" id="telemetry-desc">
+              Distance: 1,650 km • Weather: 26°C Clear → 12°C Crisp Breeze • Squad travels by overnight Express Train from Mumbai to Chandigarh before boarding our 8-seater Luxury Volvo Snow Cruiser into Himachal.
+            </div>
+          </div>
+
+          <div class="stops-list" id="stops-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 3: ₹2,000 ADVANCE QR PAYMENT GATE & ONE-TIME Name_XX ACCESS CODE
+         ======================================================================== -->
+    <section class="panel-card" aria-labelledby="gate-heading">
+      <div class="section-header">
+        <h2 id="gate-heading" class="section-title">
+          <span>🔐</span> ₹2,000 Advance QR Gate &amp; One-Time Code
+        </h2>
+        <span class="section-badge">₹2,000 Advance • Est. Trip Expense ~₹16,000 / Person</span>
+      </div>
+
+      <div class="gate-grid">
+        <div class="qr-box">
+          <div style="font-weight: 800; font-size: 0.96rem; color: #f8fafc;">Scan &amp; Pay ₹2,000 Advance</div>
+          <div style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px;">Est. Total Trip Expense: ~₹16,000 / person</div>
+          <div class="qr-frame" id="qr-frame-container">
+            <img
+              id="payment-qr-img"
+              src="./Payment/QR.png"
+              alt="UPI Payment QR Code for ₹2,000 Advance"
+              referrerpolicy="no-referrer"
+            />
+          </div>
+          <div style="font-size: 0.76rem; color: #7dd3fc; font-weight: 700;">
+            Upload ₹2,000 advance screenshot on the right to generate your one-time <strong>Name_XX</strong> code
+          </div>
+        </div>
+
+        <div class="form-box">
+          <form id="payment-proof-form">
+            <div class="field-group" style="margin-bottom: 12px;">
+              <label class="field-label" for="payer-name-select">1. Select or Enter Squad Member Name</label>
+              <input
+                id="payer-name-select"
+                class="input-control"
+                list="squad-names-datalist"
+                placeholder="e.g. Pratik"
+                required
+              />
+              <datalist id="squad-names-datalist"></datalist>
+            </div>
+
+            <div class="field-group" style="margin-bottom: 12px;">
+              <label class="field-label" for="payment-screenshot-input">2. Upload ₹2,000 Payment Screenshot Proof</label>
+              <input
+                id="payment-screenshot-input"
+                class="input-control"
+                type="file"
+                accept="image/*"
+                required
+              />
+            </div>
+
+            <button type="submit" class="btn btn-gold" style="width: 100%;">
+              📤 Submit Proof &amp; Generate Code
+            </button>
+          </form>
+
+          <!-- Prominent Glowing Golden One-Time Access Code Banner -->
+          <div id="golden-code-banner" class="golden-code-banner" role="alert">
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em;">
+                ⚠️ SAVE THIS ONE-TIME CODE:
+              </div>
+              <div style="margin-top: 4px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                <span id="generated-code-text" class="code-highlight">Pratik_48</span>
+                <span id="generated-file-text" style="font-size: 0.76rem; color: #fde68a;"></span>
+              </div>
+            </div>
+            <button id="copy-code-btn" type="button" class="btn btn-gold">📋 Copy Code</button>
+          </div>
+
+          <!-- Verification Box -->
+          <div class="verify-divider">
+            <label class="field-label" for="verify-code-input" style="display: block; margin-bottom: 6px;">
+              3. Enter Your One-Time Code (Name_XX) to Unlock Expedition Vault
+            </label>
+            <div class="verify-row">
+              <input
+                id="verify-code-input"
+                class="input-control"
+                type="text"
+                placeholder="Enter code (e.g. Pratik_48)"
+              />
+              <button id="verify-unlock-btn" type="button" class="btn btn-emerald">
+                🔓 Unlock Vault
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         SECTION 4: UNLOCKED EXPEDITION VAULT
+         ======================================================================== -->
+    <div id="unlocked-command-center" class="unlocked-section">
+      <!-- Animated 8-Seater Luxury Volvo Snow Cruiser -->
+      <section class="panel-card" aria-labelledby="volvo-heading">
+        <div class="section-header">
+          <h2 id="volvo-heading" class="section-title">
+            <span>🚌</span> 8-Seater Luxury Volvo Snow Cruiser
+          </h2>
+          <span class="section-badge" id="unlocked-by-badge">Unlocked</span>
+        </div>
+
+        <div class="volvo-stage">
+          <div class="volvo-route-bar" id="volvo-route-bar">
+            <button type="button" class="volvo-stop-pill active" data-leg="Chandigarh Basecamp • Elevation 1,053 ft">1. Chandigarh</button>
+            <button type="button" class="volvo-stop-pill" data-leg="Shimla Ridge Climb • Elevation 7,467 ft">2. Shimla</button>
+            <button type="button" class="volvo-stop-pill" data-leg="Kullu Beas Valley • Elevation 4,196 ft">3. Kullu</button>
+            <button type="button" class="volvo-stop-pill" data-leg="Manali Mall Road • Elevation 6,726 ft">4. Manali</button>
+            <button type="button" class="volvo-stop-pill" data-leg="Solang Paragliding Zone • Elevation 8,400 ft">5. Solang</button>
+            <button type="button" class="volvo-stop-pill" data-leg="Kasol Parvati Base • Elevation 5,180 ft">6. Kasol</button>
+            <button type="button" class="volvo-stop-pill" data-leg="Rohtang Snow Peak • Elevation 13,058 ft ❄️">7. Rohtang Pass</button>
+          </div>
+
+          <div class="volvo-bus">
+            <div class="volvo-stripe" id="volvo-active-banner">HIMACHAL EXPRESS • Chandigarh Basecamp • Elevation 1,053 ft</div>
+            <div id="volvo-windows-grid" class="volvo-windows"></div>
+          </div>
+          <div class="volvo-wheels">
+            <div class="wheel"></div>
+            <div class="wheel"></div>
+          </div>
+        </div>
+
+        <!-- Squad Advance & Est. ₹16,000/Person Split Ledger -->
+        <div style="margin-top: 18px;">
+          <div class="section-header" style="margin-bottom: 8px;">
+            <h3 style="font-size: 1.05rem; font-weight: 800;">💰 Squad Advance Ledger (₹2,000 Advance • ~₹16,000 Est. / Person)</h3>
+            <span class="section-badge" id="pool-collected-badge">0 / 8 Advances Paid (Est. ~₹16,000 / person)</span>
+          </div>
+          <div id="split-ledger-grid" class="ledger-grid"></div>
+        </div>
+      </section>
+
+      <!-- Lifetime Polaroid Memory Vault -->
+      <section class="panel-card" aria-labelledby="vault-heading">
+        <div class="section-header">
+          <h2 id="vault-heading" class="section-title">
+            <span>📸</span> Lifetime Polaroid Memory Vault
+          </h2>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button id="export-memories-btn" type="button" class="btn">⬇️ Export JSON</button>
+            <button id="import-memories-btn" type="button" class="btn">⬆️ Import JSON</button>
+            <input id="import-memories-file" type="file" accept="application/json" style="display: none;" />
+          </div>
+        </div>
+
+        <form id="memory-upload-form">
+          <div class="memory-form-grid">
+            <input id="memory-photo-input" class="input-control" type="file" accept="image/*" title="Upload photo file" />
+            <input id="memory-url-input" class="input-control" type="url" placeholder="Or paste image URL (https://...)" />
+            <select id="memory-location-input" class="input-control">
+              <option value="Manali" selected>Manali</option>
+              <option value="Kasol">Kasol</option>
+              <option value="Rohtang Pass">Rohtang Pass</option>
+              <option value="Solang Valley">Solang Valley</option>
+              <option value="Shimla">Shimla</option>
+              <option value="Kullu">Kullu</option>
+            </select>
+            <input id="memory-credit-input" class="input-control" type="text" placeholder="Shot by (e.g. Prasad)" />
+            <input id="memory-caption-input" class="input-control" type="text" placeholder="Funny memory caption..." required />
+            <input id="memory-date-input" class="input-control" type="date" required />
+          </div>
+          <button type="submit" class="btn btn-emerald">➕ Add to Polaroid Vault</button>
+        </form>
+
+        <div id="polaroid-grid" class="polaroid-grid"></div>
+      </section>
+    </div>
+  </main>
+
+  <!-- Optional Drive Payment Folder Webhook Settings Modal -->
+  <div id="settings-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="settings-modal-title" class="modal-title">⚙️ Payment Folder Auto-Sync</h3>
+        <button id="settings-modal-close" type="button" class="btn">✕</button>
+      </div>
+      <p style="font-size: 0.83rem; color: var(--text-muted); margin-bottom: 12px;">
+        Paste your deployed Google Apps Script Web App URL below to auto-upload payment proofs (saved as <strong>Name_XX</strong>) into your Google Drive Payment folder (<code>1fYMgDMDiANsjm_D-sn8FCDmQ1x-h4xjj</code>).
+      </p>
+      <div class="field-group" style="margin-bottom: 12px;">
+        <label class="field-label" for="webhook-url-input">Apps Script Web App URL</label>
+        <input id="webhook-url-input" class="input-control" type="url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+      <div class="field-group" style="margin-bottom: 12px;">
+        <label class="field-label" for="upi-id-input">Your UPI ID (Optional — for live UPI QR fallback)</label>
+        <input id="upi-id-input" class="input-control" type="text" placeholder="e.g. yourname@okicici" />
+      </div>
+      <button id="save-webhook-btn" type="button" class="btn btn-emerald" style="width: 100%;">Save Sync URL</button>
+    </div>
+  </div>
+
+  <!-- Polaroid Fullscreen Lightbox Modal -->
+  <div id="lightbox-modal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-card" style="max-width: 620px; text-align: center;">
+      <div class="modal-header">
+        <h3 id="lightbox-title" class="modal-title">Memory</h3>
+        <button id="lightbox-close" type="button" class="btn">✕</button>
+      </div>
+      <img id="lightbox-img" src="" alt="Expanded memory" style="width: 100%; max-height: 62vh; object-fit: contain; border-radius: 12px; margin-bottom: 10px;" />
+      <p id="lightbox-desc" style="font-size: 0.9rem; color: #cbd5e1;"></p>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      /* ========================================================================
+         0. STORAGE & TOAST HELPERS
+         ======================================================================== */
+      function readJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (e) {
+          return fallback;
+        }
+      }
+
+      function writeJSON(key, value) {
+        try {
+          localStorage.setItem(key, JSON.stringify(value));
+        } catch (e) {}
+      }
+
+      let toastTimer = null;
+      function showToast(msg) {
+        const box = document.getElementById("toast-box");
+        if (!box) return;
+        box.textContent = msg;
+        box.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          box.classList.remove("show");
+        }, 3400);
+      }
+
+      /* ========================================================================
+         1. CONTINUOUS 60 FPS SNOWFALL CANVAS
+         ======================================================================== */
+      const snowCanvas = document.getElementById("snowCanvas");
+      const snowCtx = snowCanvas.getContext("2d");
+      let flakes = [];
+
+      function resizeSnowCanvas() {
+        snowCanvas.width = window.innerWidth;
+        snowCanvas.height = window.innerHeight;
+      }
+
+      function initSnowFlakes() {
+        flakes = [];
+        for (let i = 0; i < 100; i++) {
+          flakes.push({
+            x: Math.random() * snowCanvas.width,
+            y: Math.random() * snowCanvas.height,
+            r: 1.4 + Math.random() * 2.8,
+            speedY: 1.0 + Math.random() * 1.8,
+            driftAmp: 0.45 + Math.random() * 1.15,
+            phase: Math.random() * Math.PI * 2,
+            opacity: 0.5 + Math.random() * 0.48
+          });
+        }
+      }
+
+      function animateSnow() {
+        snowCtx.clearRect(0, 0, snowCanvas.width, snowCanvas.height);
+        for (let i = 0; i < flakes.length; i++) {
+          const f = flakes[i];
+          f.phase += 0.02;
+          f.y += f.speedY;
+          f.x += Math.sin(f.phase) * f.driftAmp + 0.35;
+          if (f.y > snowCanvas.height + 6) {
+            f.y = -6;
+            f.x = Math.random() * snowCanvas.width;
+          }
+          if (f.x > snowCanvas.width + 6) f.x = -6;
+          if (f.x < -6) f.x = snowCanvas.width + 6;
+          snowCtx.beginPath();
+          snowCtx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+          snowCtx.fillStyle = `rgba(241, 245, 249, ${f.opacity})`;
+          snowCtx.fill();
+        }
+        requestAnimationFrame(animateSnow);
+      }
+
+      window.addEventListener("resize", resizeSnowCanvas);
+      resizeSnowCanvas();
+      initSnowFlakes();
+      animateSnow();
+
+      /* ========================================================================
+         2. DIRECT LOCAL MP3 + GOOGLE DRIVE FALLBACK AUTOPLAY
+         ======================================================================== */
+      const bgMusic = document.getElementById("bgMusic");
+      const MP3_PATHS = [
+        "./mp3/song.mp3",
+        "./song.mp3",
+        "./on-my-way.mp3",
+        "https://drive.usercontent.google.com/download?id=1AiPgUAZPvNe9ho-8OFJtLx9qmaOY6j0q&export=download&confirm=t"
+      ];
+      let mp3Idx = 0;
+
+      bgMusic.volume = 1.0;
+
+      function tryAutoPlayNow() {
+        bgMusic.muted = false;
+        const playPromise = bgMusic.play();
+        if (playPromise !== undefined) {
+          playPromise.catch(() => {
+            bgMusic.muted = true;
+            bgMusic.play().catch(() => {});
+          });
+        }
+      }
+
+      function unlockUnmutedAudio() {
+        bgMusic.muted = false;
+        if (bgMusic.paused) {
+          bgMusic.play().catch(() => {});
+        }
+      }
+
+      bgMusic.addEventListener("error", () => {
+        mp3Idx++;
+        if (mp3Idx < MP3_PATHS.length) {
+          bgMusic.src = MP3_PATHS[mp3Idx];
+          bgMusic.load();
+          tryAutoPlayNow();
+        }
+      });
+
+      tryAutoPlayNow();
+      window.addEventListener("load", tryAutoPlayNow);
+
+      ["pointerdown", "touchstart", "click", "scroll", "wheel", "keydown", "mousemove"].forEach((evt) => {
+        document.addEventListener(evt, unlockUnmutedAudio, { passive: true });
+      });
+
+      /* ========================================================================
+         3. ALL 8 SQUAD MEMBERS IN EXACT REQUESTED SEQUENCE (FIXED ROSTER):
+            Pranav, Pratik, Prasad, Pravinya, Shreyas, Siddhesh, Member 7, Member 8
+         ======================================================================== */
+      const squadData = [
+        {
+          id: "pranav",
+          driveId: "1-jnL0QEpwRqBD9cLpgakPMSiVVSlx41W",
+          borderColor: "#38bdf8",
+          name: "Pranav",
+          badge: "SOLANG PARAGLIDING DROPMASTER 🪂",
+          bio: "Squad Jump Leader dropping the 8-man crew straight into Solang Valley and Kullu skies at 14,000 ft above Manali — zero parachute fear, maximum aerial reconnaissance over snow peaks."
+        },
+        {
+          id: "pratik",
+          driveId: "1jp8nvWuV2Cble9qmVff4wfmabd-xEnp8",
+          borderColor: "#60a5fa",
+          name: "Pratik",
+          badge: "MUMBAI-TO-HIMACHAL ASSAULTER 🎯",
+          bio: "High-energy road & snow rush specialist charging straight from Mumbai highways to Manali, Solang Valley, and Rohtang Pass peaks — takes every Manali hairpin bend at full throttle and spots every trail turn at 14,000 ft in Rohtang Pass."
+        },
+        {
+          id: "prasad",
+          driveId: "1FWDsglBoS7bb956n3NMhqMfeOEOgUohO",
+          borderColor: "#facc15",
+          name: "Prasad",
+          badge: "SNAP STREAK SNIPER 👻🎯",
+          bio: "Camping on Rohtang Pass & Solang Valley snow peaks with an AWM 8x Scope in one hand and his phone in the other — risking frostbite at -10°C just to send a 1-second blank snow Snap ('Streaks 🔥') from Manali and guarding his 999+ day streak harder than a Flare Gun drop."
+        },
+        {
+          id: "pravinya",
+          driveId: "1z22xqXeQlp8THXjSgORBLKK8IDZl3z5V",
+          borderColor: "#fb923c",
+          name: "Pravinya",
+          badge: "COMBAT CHEF & MAGGI MEDIC 🍜",
+          bio: "Squad Combat Chef & Field Medic — dropping hot masala Maggi supply crates at Rohtang Pass and Solang Valley whenever the squad's health bar hits 10% in freezing Himachal winds."
+        },
+        {
+          id: "shreyas",
+          driveId: "1vXt9QCb_8tyZxdwq6WqSb8f29lMwFjji",
+          borderColor: "#4ade80",
+          name: "Shreyas",
+          badge: "KASOL SMOKE GRENADE GANJEDI 🌿💨",
+          bio: "Full Ganjedi stationed permanently in Kasol & Chalal riverside camps — popping non-stop herbal smoke grenades at 2 AM and inventing deep universe theories while staring at Manali snow peaks."
+        },
+        {
+          id: "siddhesh",
+          driveId: "1GWr6v0MCiygA_xuciIvHDWu3m2QVE-Xs",
+          borderColor: "#2dd4bf",
+          name: "Siddhesh",
+          badge: "LOOT & ₹1 HISAAB AUDITOR 🔍",
+          bio: "The Money Transparency Guy — audits every Medkit, 7.62mm ammo box, and Mall Road Manali momo & chai receipt down to ₹1, sending a live Splitwise breakdown before the bill even hits the table."
+        },
+        {
+          id: "member7",
+          driveId: "",
+          borderColor: "#93c5fd",
+          name: "Member 7",
+          badge: "ROHTANG SNOWBALL GRENADIER ❄️",
+          bio: "Frag & Snowball Grenadier ambushing the squad at Rohtang Pass snow walls with zero-warning ice throws from behind parked Volvos."
+        },
+        {
+          id: "member8",
+          driveId: "",
+          borderColor: "#a5b4fc",
+          name: "Member 8",
+          badge: "OLD MANALI BONFIRE DJ 🔥",
+          bio: "Base-camp DJ controlling the Old Manali riverside bonfire playlist and keeping squad morale boosted after every freezing Rohtang climb."
+        }
+      ];
+
+      /* ========================================================================
+         RICHLY DETAILED CHIBI CARTOON SVG LAYERS
+         ======================================================================== */
+      function getChibiCartoonParts(memberId) {
+        switch (memberId) {
+          case "pranav":
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M22,35 Q60,3 98,35 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="2.2" />
+                  <rect x="33" y="16" width="24" height="12" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="1.8" />
+                  <rect x="63" y="16" width="24" height="12" rx="5" fill="#0284c7" stroke="#bae6fd" stroke-width="1.8" />
+                  <line x1="57" y1="22" x2="63" y2="22" stroke="#bae6fd" stroke-width="2" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <path d="M12,24 Q105,-16 198,24 Q105,8 12,24 Z" fill="#06b6d4" stroke="#bae6fd" stroke-width="2" />
+                  <path d="M44,18 Q105,-4 166,18 Q105,8 44,18 Z" fill="#fbbf24" opacity="0.9" />
+                  <line x1="28" y1="22" x2="66" y2="48" stroke="#e2e8f0" stroke-width="1.4" />
+                  <line x1="182" y1="22" x2="144" y2="48" stroke="#e2e8f0" stroke-width="1.4" />
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#0284c7" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M62,52 Q105,58 148,52" fill="none" stroke="#0369a1" stroke-width="2" />
+                  <path d="M58,74 Q105,80 152,74" fill="none" stroke="#0369a1" stroke-width="2" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <line x1="80" y1="26" x2="74" y2="96" stroke="#0f172a" stroke-width="5.5" />
+                  <line x1="130" y1="26" x2="136" y2="96" stroke="#0f172a" stroke-width="5.5" />
+                  <rect x="94" y="54" width="22" height="12" rx="3" fill="#fbbf24" stroke="#0f172a" stroke-width="1.8" />
+                  <path d="M52,32 Q30,52 46,68" fill="none" stroke="#0284c7" stroke-width="14" stroke-linecap="round" />
+                  <path d="M158,32 Q180,52 162,68" fill="none" stroke="#0284c7" stroke-width="14" stroke-linecap="round" />
+                  <circle cx="48" cy="68" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="158" cy="68" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <rect x="136" y="42" width="66" height="26" rx="7" fill="#0f172a" stroke="#fde047" stroke-width="2" />
+                  <text x="169" y="54" text-anchor="middle" fill="#38bdf8" font-size="7.5" font-weight="900">SOLANG ACE</text>
+                  <text x="169" y="64" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="900">14K FT 🪂</text>
+                </svg>`
+            };
+
+          case "pratik":
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M22,35 Q60,4 98,35 Z" fill="#1e3a8a" stroke="#93c5fd" stroke-width="2" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <defs>
+                    <linearGradient id="glacierGrad" x1="0" y1="0" x2="1" y2="0">
+                      <stop offset="0%" stop-color="#0284c7" />
+                      <stop offset="55%" stop-color="#7dd3fc" />
+                      <stop offset="100%" stop-color="#f8fafc" />
+                    </linearGradient>
+                  </defs>
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#1d4ed8" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <g id="pratik-glacier-m416">
+                    <polygon points="14,50 38,54 38,66 14,72" fill="#0f172a" stroke="#7dd3fc" stroke-width="1.6" />
+                    <rect x="10" y="50" width="5" height="22" rx="2" fill="#38bdf8" />
+                    <rect x="38" y="54" width="114" height="9" rx="2.5" fill="url(#glacierGrad)" stroke="#0f172a" stroke-width="1.8" />
+                    <polygon points="62,54 68,48 74,54" fill="#e0f2fe" />
+                    <polygon points="118,54 124,49 130,54" fill="#e0f2fe" />
+                    <path d="M88,63 L85,78 L96,79 L99,63 Z" fill="#0f172a" stroke="#38bdf8" stroke-width="1.5" />
+                    <path d="M70,63 L66,76 L75,77 L78,63 Z" fill="#0f172a" stroke="#94a3b8" stroke-width="1.4" />
+                    <rect x="152" y="55.5" width="16" height="6" rx="1.5" fill="#cbd5e1" stroke="#0f172a" stroke-width="1.4" />
+                    <rect x="64" y="40" width="44" height="10" rx="3" fill="#0f172a" stroke="#38bdf8" stroke-width="1.8" />
+                    <rect x="60" y="41.5" width="5" height="7" rx="1.5" fill="#38bdf8" />
+                    <rect x="108" y="41.5" width="5" height="7" rx="1.5" fill="#38bdf8" />
+                    <text x="86" y="47.5" text-anchor="middle" fill="#fde047" font-size="6.8" font-weight="900">6X</text>
+                  </g>
+                  <circle cx="58" cy="60" r="8.5" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="132" cy="60" r="8.5" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <rect x="136" y="14" width="68" height="28" rx="7" fill="#0f172a" stroke="#fde047" stroke-width="2" />
+                  <text x="170" y="26" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="900">#1/100</text>
+                  <text x="170" y="37" text-anchor="middle" fill="#38bdf8" font-size="7" font-weight="900">CHICKEN 🍗</text>
+                </svg>`
+            };
+
+          case "prasad":
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M22,35 Q60,4 98,35 Z" fill="#eab308" stroke="#0f172a" stroke-width="2" />
+                  <ellipse cx="24" cy="24" rx="8.5" ry="14" transform="rotate(-24 24 24)" fill="#78350f" stroke="#0f172a" stroke-width="2" />
+                  <ellipse cx="96" cy="24" rx="8.5" ry="14" transform="rotate(24 96 24)" fill="#78350f" stroke="#0f172a" stroke-width="2" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <g class="anim-ghost">
+                    <path d="M16,38 C16,20 42,20 42,38 L46,52 L38,49 L29,54 L20,49 L12,52 Z" fill="#fffc00" stroke="#090d16" stroke-width="2" />
+                    <circle cx="24" cy="34" r="2.2" fill="#090d16" />
+                    <circle cx="34" cy="34" r="2.2" fill="#090d16" />
+                  </g>
+                  <rect x="6" y="56" width="54" height="20" rx="6" fill="#0f172a" stroke="#facc15" stroke-width="1.8" />
+                  <text x="33" y="69" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="900">999+ 🔥</text>
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#eab308" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <text x="105" y="64" text-anchor="middle" fill="#090d16" font-size="9.5" font-weight="900">STREAKS</text>
+                  <text x="105" y="78" text-anchor="middle" fill="#090d16" font-size="8.5" font-weight="900">AWM 8X 🎯</text>
+                  <rect x="152" y="26" width="34" height="54" rx="7" fill="#0f172a" stroke="#38bdf8" stroke-width="2" />
+                  <rect x="156" y="32" width="26" height="38" rx="4" fill="#fffc00" />
+                  <text x="169" y="56" text-anchor="middle" fill="#090d16" font-size="15">👻</text>
+                  <polygon points="188,22 204,14 198,28 206,36 192,40 198,52 184,42" fill="#fef08a" />
+                  <circle cx="54" cy="74" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="152" cy="68" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                </svg>`
+            };
+
+          case "pravinya":
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M24,35 C14,8 106,8 96,35 Z" fill="#ffffff" stroke="#0f172a" stroke-width="2" />
+                  <rect x="28" y="29" width="64" height="5" rx="2" fill="#ef4444" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#ea580c" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <text x="105" y="56" text-anchor="middle" fill="#fef08a" font-size="8.5" font-weight="900">MAGGI 🍜</text>
+                  <text x="105" y="72" text-anchor="middle" fill="#ffffff" font-size="7.5" font-weight="800">CHEF</text>
+                  <path d="M12,56 L72,56 C68,84 16,84 12,56 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2" />
+                  <path d="M18,54 Q30,42 42,54 T66,54" fill="none" stroke="#facc15" stroke-width="3.5" />
+                  <path d="M28,40 Q32,30 28,22" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" />
+                  <path d="M46,38 Q50,28 46,20" fill="none" stroke="#e2e8f0" stroke-width="2" stroke-linecap="round" />
+                  <rect x="138" y="44" width="64" height="38" rx="7" fill="#f59e0b" stroke="#0f172a" stroke-width="2" />
+                  <text x="170" y="60" text-anchor="middle" fill="#090d16" font-size="8.5" font-weight="900">HP +100</text>
+                  <text x="170" y="73" text-anchor="middle" fill="#090d16" font-size="8.5" font-weight="900">MAGGI 🍜</text>
+                  <circle cx="44" cy="78" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="146" cy="76" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                </svg>`
+            };
+
+          case "shreyas":
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M22,35 Q60,4 98,35 Z" fill="#dc2626" stroke="#0f172a" stroke-width="2" />
+                  <rect x="24" y="26" width="72" height="5" rx="2" fill="#eab308" />
+                  <rect x="22" y="31" width="76" height="4" rx="2" fill="#16a34a" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#16a34a" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <text x="105" y="62" text-anchor="middle" fill="#fde047" font-size="9.5" font-weight="900">GANJEDI</text>
+                  <text x="105" y="76" text-anchor="middle" fill="#dcfce7" font-size="8.2" font-weight="900">KASOL 🌿</text>
+                  <circle cx="24" cy="36" r="13" fill="rgba(241,245,249,0.5)" />
+                  <circle cx="40" cy="24" r="10" fill="rgba(241,245,249,0.4)" />
+                  <g transform="translate(26, 62)">
+                    <path d="M0,12 C-8,6 -10,-4 0,-12 C10,-4 8,6 0,12 Z" fill="#22c55e" stroke="#052e16" stroke-width="1.5" />
+                    <path d="M0,10 C-14,8 -20,0 -16,-8 C-6,-6 -2,2 0,10 Z" fill="#16a34a" stroke="#052e16" stroke-width="1.4" />
+                    <path d="M0,10 C14,8 20,0 16,-8 C6,-6 2,2 0,10 Z" fill="#16a34a" stroke="#052e16" stroke-width="1.4" />
+                  </g>
+                  <g transform="translate(154, 62) rotate(-18)">
+                    <rect x="-14" y="-3.5" width="28" height="7" rx="2" fill="#fef3c7" stroke="#0f172a" stroke-width="1.6" />
+                    <rect x="8" y="-3.5" width="6" height="7" rx="1" fill="#d97706" />
+                    <circle cx="-15" cy="0" r="3.6" fill="#fb7185" />
+                    <circle cx="-15" cy="0" r="2" fill="#fde047" />
+                    <path d="M-16,-4 Q-22,-13 -17,-22" fill="none" stroke="rgba(226,232,240,0.8)" stroke-width="2" stroke-linecap="round" />
+                  </g>
+                  <circle cx="48" cy="74" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="154" cy="66" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                </svg>`
+            };
+
+          case "siddhesh":
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M22,35 Q60,4 98,35 Z" fill="#115e59" stroke="#5eead4" stroke-width="2" />
+                  <rect x="44" y="17" width="32" height="10" rx="4" fill="#0f172a" stroke="#5eead4" stroke-width="1.5" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#0f766e" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <text x="105" y="58" text-anchor="middle" fill="#fde047" font-size="8.5" font-weight="900">HISAAB ₹1</text>
+                  <text x="105" y="73" text-anchor="middle" fill="#ccfbf1" font-size="7.2" font-weight="800">AUDITOR</text>
+                  <circle cx="34" cy="48" r="18" fill="rgba(56,189,248,0.3)" stroke="#38bdf8" stroke-width="3.5" />
+                  <line x1="46" y1="60" x2="60" y2="80" stroke="#f59e0b" stroke-width="5" stroke-linecap="round" />
+                  <rect x="138" y="40" width="64" height="44" rx="7" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <text x="170" y="56" text-anchor="middle" fill="#0f172a" font-size="8.5" font-weight="900">HISAAB ₹1</text>
+                  <text x="170" y="68" text-anchor="middle" fill="#0284c7" font-size="7.5" font-weight="800">MOMO / CHAI</text>
+                  <text x="170" y="79" text-anchor="middle" fill="#059669" font-size="8" font-weight="900">100% FACT ✓</text>
+                  <circle cx="48" cy="76" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="148" cy="74" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                </svg>`
+            };
+
+          case "member7":
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M22,35 Q60,4 98,35 Z" fill="#1e40af" stroke="#93c5fd" stroke-width="2" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#2563eb" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <circle cx="34" cy="58" r="14" fill="#f8fafc" stroke="#38bdf8" stroke-width="2.5" />
+                  <circle cx="176" cy="58" r="14" fill="#f8fafc" stroke="#38bdf8" stroke-width="2.5" />
+                  <circle cx="46" cy="74" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="164" cy="74" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                </svg>`
+            };
+
+          default:
+            return {
+              hatSVG: `
+                <svg viewBox="0 0 120 38">
+                  <path d="M22,35 Q60,4 98,35 Z" fill="#3730a3" stroke="#a5b4fc" stroke-width="2" />
+                </svg>`,
+              bodySVG: `
+                <svg viewBox="0 0 210 100">
+                  <path d="M52,22 Q105,12 158,22 L168,96 Q105,102 42,96 Z" fill="#4f46e5" stroke="#0f172a" stroke-width="2.4" />
+                  <path d="M66,14 Q105,34 144,14 Q150,24 138,30 Q105,42 72,30 Q60,24 66,14 Z" fill="#f8fafc" stroke="#94a3b8" stroke-width="1.8" />
+                  <line x1="30" y1="84" x2="176" y2="42" stroke="#d97706" stroke-width="5" stroke-linecap="round" />
+                  <ellipse cx="58" cy="74" rx="18" ry="13" fill="#92400e" stroke="#fde68a" stroke-width="2" />
+                  <circle cx="48" cy="74" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                  <circle cx="162" cy="74" r="9" fill="#f8fafc" stroke="#0f172a" stroke-width="2" />
+                </svg>`
+            };
+        }
+      }
+
+      function createInitialAvatarSVG(name) {
+        const initials = (name || "S").slice(0, 2).toUpperCase();
+        return `
+          <svg viewBox="0 0 128 128" width="128" height="128" aria-label="${name}">
+            <defs>
+              <linearGradient id="avGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#0284c7"/>
+                <stop offset="100%" stop-color="#1e293b"/>
+              </linearGradient>
+            </defs>
+            <rect width="128" height="128" fill="url(#avGrad)"/>
+            <text x="64" y="75" text-anchor="middle" fill="#e0f2fe" font-family="sans-serif" font-size="40" font-weight="900">${initials}</text>
+          </svg>`;
+      }
+
+      function attachDrivePhotoWithFallback(imgEl, containerEl, driveId, name) {
+        if (!driveId) {
+          if (containerEl) containerEl.innerHTML = createInitialAvatarSVG(name);
+          return;
+        }
+
+        const urls = [
+          `https://lh3.googleusercontent.com/d/${driveId}=s600`,
+          `https://drive.google.com/thumbnail?id=${driveId}&sz=w600`,
+          `https://drive.google.com/uc?export=view&id=${driveId}`
+        ];
+        let attempt = 0;
+
+        imgEl.referrerPolicy = "no-referrer";
+        imgEl.src = urls[attempt];
+        imgEl.onerror = function () {
+          attempt++;
+          if (attempt < urls.length) {
+            imgEl.src = urls[attempt];
+          } else if (containerEl) {
+            containerEl.innerHTML = createInitialAvatarSVG(name);
+          }
+        };
+      }
+
+      const squadGridEl = document.getElementById("squad-grid");
+      const squadDatalistEl = document.getElementById("squad-names-datalist");
+
+      function renderSquad() {
+        squadGridEl.innerHTML = "";
+        squadDatalistEl.innerHTML = "";
+
+        squadData.forEach((member, idx) => {
+          const opt = document.createElement("option");
+          opt.value = member.name;
+          squadDatalistEl.appendChild(opt);
+
+          const { hatSVG, bodySVG } = getChibiCartoonParts(member.id);
+          const card = document.createElement("article");
+          card.className = "squad-card";
+          card.innerHTML = `
+            <div class="avatar-assembly">
+              <div class="hat-layer">${hatSVG}</div>
+              <div class="face-ring" id="face-ring-${idx}" style="border-color: ${member.borderColor};">
+                <img id="face-img-${idx}" alt="${member.name}" referrerpolicy="no-referrer" />
+              </div>
+              <div class="body-layer">${bodySVG}</div>
+            </div>
+            <h3 class="member-name">${member.name}</h3>
+            <div class="member-badge">${member.badge}</div>
+            <p class="member-bio">${member.bio}</p>
+          `;
+
+          squadGridEl.appendChild(card);
+
+          const ringEl = document.getElementById(`face-ring-${idx}`);
+          const imgEl = document.getElementById(`face-img-${idx}`);
+          attachDrivePhotoWithFallback(imgEl, ringEl, member.driveId, member.name);
+        });
+
+        renderMapSquadConvoy();
+      }
+
+      function renderMapSquadConvoy() {
+        const miniStripEl = document.getElementById("convoy-mini-strip");
+        const spotlightEl = document.getElementById("convoy-spotlight");
+        const spotlightImg = document.getElementById("convoy-spotlight-img");
+        if (!miniStripEl || !spotlightEl || !spotlightImg) return;
+
+        miniStripEl.innerHTML = "";
+        squadData.forEach((m) => {
+          const dot = document.createElement("div");
+          dot.className = "convoy-mini-dot";
+          dot.title = m.name;
+          const img = document.createElement("img");
+          img.alt = m.name;
+          img.referrerPolicy = "no-referrer";
+          dot.appendChild(img);
+          miniStripEl.appendChild(dot);
+          attachDrivePhotoWithFallback(img, dot, m.driveId, m.name);
+        });
+
+        attachDrivePhotoWithFallback(spotlightImg, spotlightEl, squadData[0].driveId, squadData[0].name);
+      }
+
+      const MAP_LEG_CAMERAS = [
+        {
+          name: "Mumbai → Chandigarh",
+          focusX: 141,
+          focusY: 166,
+          zoomBox: { x: 42, y: 20, w: 280, h: 308 },
+          modeLabel: "🚂 Train Leg: Mumbai → Chandigarh (Zoomed)"
+        },
+        {
+          name: "Shimla",
+          focusX: 175,
+          focusY: 89,
+          zoomBox: { x: 108, y: 24, w: 155, h: 170 },
+          modeLabel: "🌲 Shimla Ridge Zoom"
+        },
+        {
+          name: "Kullu Valley",
+          focusX: 185,
+          focusY: 74,
+          zoomBox: { x: 118, y: 22, w: 150, h: 165 },
+          modeLabel: "🌊 Kullu Valley Zoom"
+        },
+        {
+          name: "Manali",
+          focusX: 192,
+          focusY: 64,
+          zoomBox: { x: 124, y: 20, w: 148, h: 162 },
+          modeLabel: "🏔️ Manali Base Zoom"
+        },
+        {
+          name: "Solang Valley",
+          focusX: 189,
+          focusY: 57,
+          zoomBox: { x: 126, y: 18, w: 145, h: 158 },
+          modeLabel: "🪂 Solang Valley Zoom"
+        },
+        {
+          name: "Kasol & Chalal",
+          focusX: 203,
+          focusY: 68,
+          zoomBox: { x: 132, y: 20, w: 150, h: 164 },
+          modeLabel: "🌿 Kasol & Chalal Zoom"
+        },
+        {
+          name: "Rohtang Pass",
+          focusX: 195,
+          focusY: 50,
+          zoomBox: { x: 128, y: 16, w: 146, h: 160 },
+          modeLabel: "❄️ Rohtang Pass (13,058 ft) Zoom"
+        }
+      ];
+
+      const OVERALL_BOX = { x: 0, y: 0, w: 420, h: 460 };
+      const indiaSvgEl = document.querySelector(".india-svg");
+      const mapViewModeEl = document.getElementById("map-view-mode");
+
+      let currentBox = Object.assign({}, OVERALL_BOX);
+      let targetBox = Object.assign({}, OVERALL_BOX);
+      const autoZoomEnabled = true;
+      let selectedLegIdx = 0;
+
+      function setFocusLeg(legIndex, shouldZoom) {
+        selectedLegIdx = Math.max(0, Math.min(MAP_LEG_CAMERAS.length - 1, legIndex));
+        const cam = MAP_LEG_CAMERAS[selectedLegIdx];
+        if (shouldZoom && autoZoomEnabled) {
+          targetBox = Object.assign({}, cam.zoomBox);
+          if (mapViewModeEl) mapViewModeEl.textContent = cam.modeLabel;
+        } else {
+          targetBox = Object.assign({}, OVERALL_BOX);
+          if (mapViewModeEl) mapViewModeEl.textContent = "🌍 Overall India → Himachal View";
+        }
+      }
+
+      function updateSvgCamera() {
+        if (!indiaSvgEl) return;
+        currentBox.x += (targetBox.x - currentBox.x) * 0.08;
+        currentBox.y += (targetBox.y - currentBox.y) * 0.08;
+        currentBox.w += (targetBox.w - currentBox.w) * 0.08;
+        currentBox.h += (targetBox.h - currentBox.h) * 0.08;
+        indiaSvgEl.setAttribute(
+          "viewBox",
+          `${currentBox.x.toFixed(2)} ${currentBox.y.toFixed(2)} ${currentBox.w.toFixed(2)} ${currentBox.h.toFixed(2)}`
+        );
+      }
+
+      const MAP_WAYPOINTS = [
+        { x: 27.1, y: 51.7, label: "🚂 Mumbai Boarding", memberIdx: 0, legIdx: 0 },
+        { x: 31.4, y: 38.5, label: "🚂 Express Train North", memberIdx: 1, legIdx: 0 },
+        { x: 35.8, y: 27.2, label: "🚂 Chandigarh Station", memberIdx: 2, legIdx: 0 },
+        { x: 40.0, y: 20.4, label: "🌲 Shimla Climb", memberIdx: 3, legIdx: 1 },
+        { x: 43.3, y: 18.2, label: "🌊 Kullu & Manali", memberIdx: 4, legIdx: 2 },
+        { x: 45.7, y: 13.9, label: "🪂 Solang & Kasol", memberIdx: 5, legIdx: 4 },
+        { x: 46.4, y: 10.9, label: "❄️ Rohtang Pass", memberIdx: 0, legIdx: 6 }
+      ];
+
+      let mapProgress = 0;
+      let lastSpotlightIdx = -1;
+      let lastAutoLegIdx = -1;
+      let overallPhaseTimer = 0;
+
+      function animateMapConvoy() {
+        const convoyEl = document.getElementById("map-squad-convoy");
+        const labelEl = document.getElementById("convoy-leg-label");
+        const spotlightEl = document.getElementById("convoy-spotlight");
+        const spotlightImg = document.getElementById("convoy-spotlight-img");
+        if (convoyEl && labelEl) {
+          mapProgress += 0.0018;
+          if (mapProgress >= MAP_WAYPOINTS.length - 1) {
+            mapProgress = 0;
+          }
+          const segIndex = Math.floor(mapProgress);
+          const t = mapProgress - segIndex;
+          const p1 = MAP_WAYPOINTS[segIndex];
+          const p2 = MAP_WAYPOINTS[segIndex + 1];
+
+          const curX = p1.x + (p2.x - p1.x) * t;
+          const curY = p1.y + (p2.y - p1.y) * t;
+
+          const svgBox = indiaSvgEl ? indiaSvgEl.getBoundingClientRect() : null;
+          const mapBox = document.getElementById("india-map-box");
+          if (svgBox && mapBox && svgBox.width > 0 && svgBox.height > 0) {
+            const worldX = (curX / 100) * OVERALL_BOX.w;
+            const worldY = (curY / 100) * OVERALL_BOX.h;
+            const normX = (worldX - currentBox.x) / currentBox.w;
+            const normY = (worldY - currentBox.y) / currentBox.h;
+
+            const screenX = svgBox.left - mapBox.getBoundingClientRect().left + normX * svgBox.width;
+            const screenY = svgBox.top - mapBox.getBoundingClientRect().top + normY * svgBox.height;
+
+            convoyEl.style.left = screenX.toFixed(1) + "px";
+            convoyEl.style.top = screenY.toFixed(1) + "px";
+          } else {
+            convoyEl.style.left = curX.toFixed(2) + "%";
+            convoyEl.style.top = curY.toFixed(2) + "%";
+          }
+
+          labelEl.textContent = `${p1.label} (${squadData[p1.memberIdx].name})`;
+
+          if (p1.legIdx !== lastAutoLegIdx && autoZoomEnabled) {
+            lastAutoLegIdx = p1.legIdx;
+            overallPhaseTimer = 45;
+            targetBox = Object.assign({}, OVERALL_BOX);
+            if (mapViewModeEl) {
+              mapViewModeEl.textContent = `🌍 Overall Route → ${MAP_LEG_CAMERAS[p1.legIdx].name}`;
+            }
+          } else if (overallPhaseTimer > 0) {
+            overallPhaseTimer--;
+            if (overallPhaseTimer === 0 && autoZoomEnabled) {
+              setFocusLeg(p1.legIdx, true);
+            }
+          }
+
+          if (p1.memberIdx !== lastSpotlightIdx && spotlightEl && spotlightImg) {
+            lastSpotlightIdx = p1.memberIdx;
+            const m = squadData[p1.memberIdx];
+            spotlightEl.innerHTML = `<img id="convoy-spotlight-img" alt="${m.name}" referrerpolicy="no-referrer" />`;
+            attachDrivePhotoWithFallback(
+              document.getElementById("convoy-spotlight-img"),
+              spotlightEl,
+              m.driveId,
+              m.name
+            );
+          }
+        }
+
+        updateSvgCamera();
+        requestAnimationFrame(animateMapConvoy);
+      }
+      animateMapConvoy();
+
+      /* ========================================================================
+         4. ALWAYS-VISIBLE INTERACTIVE MAP OF INDIA & HIMACHAL ROUTE
+         ======================================================================== */
+      const EXPEDITION_STOPS = [
+        {
+          name: "Mumbai → Chandigarh",
+          alt: "1,650 km • Express Train",
+          tag: "STAGE 1 EXPRESS TRAIN JOURNEY • 1,650 KM",
+          title: "Mumbai → Chandigarh (Express Train)",
+          desc: "Distance: 1,650 km • Weather: 26°C Clear → 12°C Crisp Breeze • Squad travels by overnight Express Train from Mumbai to Chandigarh before switching to our 8-seater Luxury Volvo Snow Cruiser."
+        },
+        {
+          name: "Shimla",
+          alt: "7,467 ft • Mall Road & Ridge",
+          tag: "HIMACHAL DROP • STOP 01",
+          title: "Shimla (Mall Road & Ridge — 7,467 ft)",
+          desc: "Elevation: 7,467 ft • Weather: 6°C Pine Mist • First pine-forest switchbacks, Ridge sunset walk, and Siddhesh's first ₹1 chai transparency audit."
+        },
+        {
+          name: "Kullu Valley",
+          alt: "4,196 ft • Beas Rafting & Shawls",
+          tag: "HIMACHAL DROP • STOP 02",
+          title: "Kullu Valley (Beas River Rafting & Shawl Stop — 4,196 ft)",
+          desc: "Elevation: 4,196 ft • Weather: 9°C Riverside Chill • White-water Beas river rafting and riverside Maggi fuel cooked under Pravinya's peri-peri supervision."
+        },
+        {
+          name: "Manali",
+          alt: "6,726 ft • Old Manali & Hadimba",
+          tag: "HIMACHAL DROP • STOP 03",
+          title: "Manali (Old Manali Cafes & Hadimba Woods — 6,726 ft)",
+          desc: "Elevation: 6,726 ft • Weather: 2°C Frosty Evening • Mall Road momo raids, Old Manali bonfire DJ sessions, and Pratik calling out footsteps across snowy Hadimba trails."
+        },
+        {
+          name: "Solang Valley",
+          alt: "8,400 ft • Paragliding Drop Zone",
+          tag: "HIMACHAL DROP • STOP 04",
+          title: "Solang Valley (Paragliding Drop Zone & Snow Sports — 8,400 ft)",
+          desc: "Elevation: 8,400 ft • Weather: -2°C Fresh Powder • Pranav's 14,000 ft paragliding launchpad, snow tubing, and hairpins treated like a Pochinki hot-drop."
+        },
+        {
+          name: "Kasol & Chalal",
+          alt: "5,180 ft • Parvati Riverside Camp",
+          tag: "HIMACHAL DROP • STOP 05",
+          title: "Kasol & Chalal (Parvati Valley Riverside Camp — 5,180 ft)",
+          desc: "Elevation: 5,180 ft • Weather: 4°C Starlit Camp • Shreyas's cloud-nine riverside camp, Chalal pine trail, and 2 AM safe-zone philosophies."
+        },
+        {
+          name: "Rohtang Pass",
+          alt: "13,058 ft • Himachal Snow Summit",
+          tag: "ROHTANG SNOW SUMMIT • STOP 06",
+          title: "Rohtang Pass (13,058 ft Himachal Snow Summit)",
+          desc: "Elevation: 13,058 ft • Weather: -10°C Sub-Zero Blizzard • Full Rohtang snow conditions — Prasad risking frostbite at -10°C to keep his 999+ Snapchat streak alive!"
+        }
+      ];
+
+      const stopsListEl = document.getElementById("stops-list");
+      EXPEDITION_STOPS.forEach((stop, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "stop-btn" + (idx === 0 ? " active" : "");
+        btn.innerHTML = `<span class="stop-btn-name">${stop.name}</span><span class="stop-btn-alt">${stop.alt}</span>`;
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".stop-btn").forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          document.getElementById("telemetry-tag").textContent = stop.tag;
+          document.getElementById("telemetry-title").textContent = stop.title;
+          document.getElementById("telemetry-desc").textContent = stop.desc;
+          overallPhaseTimer = 0;
+          setFocusLeg(idx, true);
+        });
+        stopsListEl.appendChild(btn);
+      });
+
+      /* ========================================================================
+         5. ₹2,000 ADVANCE QR PAYMENT GATE & ONE-TIME Name_XX ACCESS CODE
+         ======================================================================== */
+      const qrImg = document.getElementById("payment-qr-img");
+      const QR_ID = "10y_O5APQ2BfwnKCvn2CmoqBep2iT7qAD";
+      const qrUrls = [
+        "./Payment/QR.png",
+        "./payment/QR.png",
+        "./QR.png",
+        `https://drive.google.com/thumbnail?id=${QR_ID}&sz=w600`,
+        `https://lh3.googleusercontent.com/d/${QR_ID}=s600`
+      ];
+      let qrAttempt = 0;
+
+      function renderCleanQRFallback() {
+        const savedUpi = (localStorage.getItem("himachal_upi_id") || "").trim();
+        const container = document.getElementById("qr-frame-container");
+        if (savedUpi) {
+          const upiPayload = encodeURIComponent(
+            `upi://pay?pa=${savedUpi}&pn=Himachal%20Expedition&am=2000&cu=INR`
+          );
+          container.innerHTML = `
+            <img
+              src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${upiPayload}"
+              alt="UPI QR Code for ₹2,000 Advance"
+              referrerpolicy="no-referrer"
+            />`;
+          return;
+        }
+
+        container.innerHTML = `
+          <div style="display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:12px;color:#0f172a;text-align:center;">
+            <div style="font-size:2rem;">📱</div>
+            <div style="font-size:0.86rem;font-weight:900;">QR.png Not Found Yet</div>
+            <div style="font-size:0.74rem;color:#334155;line-height:1.35;">
+              Add <strong>Payment/QR.png</strong> in your repo or enter your UPI ID in <strong>⚙️</strong>.
+            </div>
+          </div>`;
+      }
+
+      qrImg.referrerPolicy = "no-referrer";
+      qrImg.onerror = function () {
+        qrAttempt++;
+        if (qrAttempt < qrUrls.length) {
+          qrImg.src = qrUrls[qrAttempt];
+        } else {
+          renderCleanQRFallback();
+        }
+      };
+
+      let paymentRecords = readJSON("himachal_payments_final", []);
+      let unlockedUserCode = readJSON("himachal_unlocked_code_final", "");
+
+      function sanitizeFirstName(raw) {
+        const clean = (raw || "Member").trim().split(/\s+/)[0].replace(/[^a-zA-Z0-9]/g, "");
+        return clean ? clean.charAt(0).toUpperCase() + clean.slice(1) : "Member";
+      }
+
+      function generateUniqueCode(baseName) {
+        let code = "";
+        let guard = 0;
+        do {
+          const rand = Math.floor(10 + Math.random() * 90);
+          code = `${baseName}_${rand}`;
+          guard++;
+        } while (paymentRecords.some((r) => r.code.toLowerCase() === code.toLowerCase()) && guard < 50);
+        return code;
+      }
+
+      function showGoldenBanner(code, fileName) {
+        const banner = document.getElementById("golden-code-banner");
+        document.getElementById("generated-code-text").textContent = code;
+        document.getElementById("generated-file-text").textContent = `(Saved as ${fileName})`;
+        banner.classList.add("visible");
+      }
+
+      document.getElementById("copy-code-btn").addEventListener("click", () => {
+        const code = document.getElementById("generated-code-text").textContent;
+        const tempInput = document.createElement("input");
+        tempInput.value = code;
+        document.body.appendChild(tempInput);
+        tempInput.select();
+        document.execCommand("copy");
+        document.body.removeChild(tempInput);
+        showToast(`Copied one-time code: ${code}`);
+      });
+
+      document.getElementById("payment-proof-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const rawName = document.getElementById("payer-name-select").value;
+        const fileInput = document.getElementById("payment-screenshot-input");
+        if (!fileInput.files || !fileInput.files[0]) {
+          showToast("Please select a payment screenshot image first.");
+          return;
+        }
+
+        const file = fileInput.files[0];
+        const ext = (file.name.split(".").pop() || "png").toLowerCase();
+        const baseName = sanitizeFirstName(rawName);
+        const code = generateUniqueCode(baseName);
+        const savedFileName = `${code}.${ext}`;
+
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          const record = {
+            name: baseName,
+            code: code,
+            savedFileName: savedFileName,
+            amount: 2000,
+            timestamp: new Date().toISOString()
+          };
+          paymentRecords.push(record);
+          writeJSON("himachal_payments_final", paymentRecords);
+
+          showGoldenBanner(code, savedFileName);
+          document.getElementById("verify-code-input").value = code;
+          showToast(`Saved ${savedFileName}! Copy your one-time code: ${code}`);
+
+          const webhookUrl = localStorage.getItem("himachal_webhook_url");
+          if (webhookUrl) {
+            fetch(webhookUrl, {
+              method: "POST",
+              mode: "no-cors",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                folderId: "1fYMgDMDiANsjm_D-sn8FCDmQ1x-h4xjj",
+                fileName: savedFileName,
+                code: code,
+                memberName: baseName,
+                dataUrl: ev.target.result
+              })
+            }).catch(() => {});
+          }
+        };
+        reader.readAsDataURL(file);
+      });
+
+      function attemptUnlock(inputCode) {
+        const trimmed = (inputCode || "").trim();
+        if (!trimmed) {
+          showToast("Please enter your Name_XX code first.");
+          return;
+        }
+        const match = paymentRecords.find((r) => r.code.toLowerCase() === trimmed.toLowerCase());
+        if (!match) {
+          showToast("❌ Invalid code! Submit your ₹2,000 payment proof above to get a valid Name_XX code.");
+          return;
+        }
+        unlockedUserCode = match.code;
+        writeJSON("himachal_unlocked_code_final", unlockedUserCode);
+        renderUnlockedViews();
+        showToast(`🎉 Verified ${match.code}! Expedition Vault unlocked!`);
+        document.getElementById("unlocked-command-center").scrollIntoView({ behavior: "smooth" });
+      }
+
+      document.getElementById("verify-unlock-btn").addEventListener("click", () => {
+        attemptUnlock(document.getElementById("verify-code-input").value);
+      });
+
+      /* ========================================================================
+         6. UNLOCKED EXPEDITION VAULT (VOLVO + ₹16K LEDGER + POLAROID VAULT)
+         ======================================================================== */
+      document.getElementById("volvo-route-bar").addEventListener("click", (e) => {
+        const pill = e.target.closest(".volvo-stop-pill");
+        if (!pill) return;
+        document.querySelectorAll(".volvo-stop-pill").forEach((p) => p.classList.remove("active"));
+        pill.classList.add("active");
+        document.getElementById("volvo-active-banner").textContent =
+          `HIMACHAL EXPRESS • ${pill.getAttribute("data-leg")}`;
+      });
+
+      const DEFAULT_MEMORIES = [
+        {
+          id: "mem-1",
+          location: "Rohtang Pass",
+          credit: "Prasad",
+          caption: "8 bags, 14 Maggi packets, and Pratik already calling out Rohtang Pass drop zones!",
+          date: "2026-12-15",
+          img: "data:image/svg+xml;utf8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 260"><defs><linearGradient id="g1" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0284c7"/><stop offset="100%" stop-color="#0f172a"/></linearGradient></defs><rect width="400" height="260" fill="url(#g1)"/><polygon points="40,240 150,90 260,240" fill="#1e293b"/><polygon points="170,240 280,75 390,240" fill="#334155"/><polygon points="150,90 124,126 176,126" fill="#f8fafc"/><polygon points="280,75 250,118 310,118" fill="#f8fafc"/><text x="200" y="218" text-anchor="middle" fill="#fde047" font-family="sans-serif" font-size="18" font-weight="bold">HIMACHAL BOUND 🏔️</text></svg>`)
+        }
+      ];
+
+      let memories = readJSON("himachal_memories_final", DEFAULT_MEMORIES);
+
+      function renderUnlockedViews() {
+        const container = document.getElementById("unlocked-command-center");
+        if (!unlockedUserCode) {
+          container.classList.remove("active");
+          document.getElementById("hero-vault-status").textContent = "🔒 Locked (₹2K Gate)";
+          return;
+        }
+
+        container.classList.add("active");
+        document.getElementById("hero-vault-status").textContent = `🔓 Unlocked (${unlockedUserCode})`;
+        const volvoGrid = document.getElementById("volvo-windows-grid");
+        volvoGrid.innerHTML = "";
+        squadData.forEach((m, idx) => {
+          const deckLabel = idx < 4 ? "Upper Deck" : "Main Deck";
+          const win = document.createElement("div");
+          win.className = "bus-window";
+          win.innerHTML = `
+            <div class="bus-deck-tag">${deckLabel}</div>
+            <div class="bus-window-avatar" id="bus-avatar-${idx}">
+              <img id="bus-img-${idx}" alt="${m.name}" referrerpolicy="no-referrer" />
+            </div>
+            <div class="bus-window-name">${m.name}</div>
+          `;
+          volvoGrid.appendChild(win);
+          attachDrivePhotoWithFallback(
+            document.getElementById(`bus-img-${idx}`),
+            document.getElementById(`bus-avatar-${idx}`),
+            m.driveId,
+            m.name
+          );
+        });
+
+        const ledgerGrid = document.getElementById("split-ledger-grid");
+        ledgerGrid.innerHTML = "";
+        let verifiedCount = 0;
+
+        squadData.forEach((m) => {
+          const paidRec = paymentRecords.find(
+            (r) => r.name.toLowerCase() === sanitizeFirstName(m.name).toLowerCase()
+          );
+          if (paidRec) verifiedCount++;
+
+          const item = document.createElement("div");
+          item.className = "ledger-item";
+          item.innerHTML = `
+            <div>
+              <div style="font-weight: 800; font-size: 0.9rem;">${m.name}</div>
+              <div style="font-size: 0.74rem; color: var(--text-muted);">
+                ${paidRec ? `Code: ${paidRec.code} • Bal: ~₹14,000` : "Advance: ₹2,000 / ~₹16,000"}
+              </div>
+            </div>
+            <span class="${paidRec ? "status-pill-paid" : "status-pill-pending"}">
+              ${paidRec ? "₹2K ADV PAID ✓" : "ADV PENDING"}
+            </span>
+          `;
+          ledgerGrid.appendChild(item);
+        });
+
+        document.getElementById("pool-collected-badge").textContent =
+          `${verifiedCount} / 8 Advances Paid (Est. ~₹16,000 / person)`;
+
+        renderPolaroidVault();
+      }
+
+      function renderPolaroidVault() {
+        const grid = document.getElementById("polaroid-grid");
+        grid.innerHTML = "";
+        memories.forEach((mem) => {
+          const card = document.createElement("div");
+          card.className = "polaroid-card";
+          card.innerHTML = `
+            <img class="polaroid-img" src="${mem.img}" alt="${mem.caption}" referrerpolicy="no-referrer" />
+            <div class="polaroid-caption">${mem.caption}</div>
+            <div class="polaroid-meta">
+              <span>📍 ${mem.location} • 📷 ${mem.credit || "Squad"}</span>
+              <span>${mem.date}</span>
+            </div>
+          `;
+          card.addEventListener("click", () => {
+            document.getElementById("lightbox-title").textContent = `📍 ${mem.location} (${mem.date})`;
+            document.getElementById("lightbox-img").src = mem.img;
+            document.getElementById("lightbox-desc").textContent = `${mem.caption} — Shot by ${mem.credit || "Squad"}`;
+            document.getElementById("lightbox-modal").classList.add("open");
+          });
+          grid.appendChild(card);
+        });
+      }
+
+      document.getElementById("lightbox-close").addEventListener("click", () => {
+        document.getElementById("lightbox-modal").classList.remove("open");
+      });
+
+      document.getElementById("memory-date-input").valueAsDate = new Date();
+
+      document.getElementById("memory-upload-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        const fileInput = document.getElementById("memory-photo-input");
+        const urlInput = document.getElementById("memory-url-input").value.trim();
+        const location = document.getElementById("memory-location-input").value;
+        const credit = document.getElementById("memory-credit-input").value.trim() || "Squad";
+        const caption = document.getElementById("memory-caption-input").value.trim();
+        const date = document.getElementById("memory-date-input").value;
+
+        const saveMemoryEntry = (imgSrc) => {
+          memories.unshift({
+            id: "mem-" + Date.now(),
+            location,
+            credit,
+            caption,
+            date,
+            img: imgSrc
+          });
+          writeJSON("himachal_memories_final", memories);
+          renderPolaroidVault();
+          e.target.reset();
+          document.getElementById("memory-date-input").valueAsDate = new Date();
+          showToast("📸 Memory added to Lifetime Polaroid Vault!");
+        };
+
+        if (fileInput.files && fileInput.files[0]) {
+          const reader = new FileReader();
+          reader.onload = function (ev) {
+            saveMemoryEntry(ev.target.result);
+          };
+          reader.readAsDataURL(fileInput.files[0]);
+        } else if (urlInput) {
+          saveMemoryEntry(urlInput);
+        } else {
+          showToast("Please upload a photo file or paste an image URL.");
+        }
+      });
+
+      document.getElementById("export-memories-btn").addEventListener("click", () => {
+        const blob = new Blob([JSON.stringify(memories, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "himachal-8-squad-memories.json";
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast("Exported Lifetime Memory Vault JSON!");
+      });
+
+      document.getElementById("import-memories-btn").addEventListener("click", () => {
+        document.getElementById("import-memories-file").click();
+      });
+
+      document.getElementById("import-memories-file").addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const parsed = JSON.parse(ev.target.result);
+            if (Array.isArray(parsed)) {
+              memories = parsed;
+              writeJSON("himachal_memories_final", memories);
+              renderPolaroidVault();
+              showToast(`Imported ${memories.length} memories!`);
+            }
+          } catch (err) {
+            showToast("Invalid memory JSON file.");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      /* Optional Drive Payment Folder Webhook Settings Modal */
+      const settingsModal = document.getElementById("settings-modal");
+      document.getElementById("settings-open-btn").addEventListener("click", () => {
+        document.getElementById("webhook-url-input").value = localStorage.getItem("himachal_webhook_url") || "";
+        document.getElementById("upi-id-input").value = localStorage.getItem("himachal_upi_id") || "";
+        settingsModal.classList.add("open");
+      });
+      document.getElementById("settings-modal-close").addEventListener("click", () => {
+        settingsModal.classList.remove("open");
+      });
+      document.getElementById("save-webhook-btn").addEventListener("click", () => {
+        const val = document.getElementById("webhook-url-input").value.trim();
+        const upiVal = document.getElementById("upi-id-input").value.trim();
+        localStorage.setItem("himachal_webhook_url", val);
+        localStorage.setItem("himachal_upi_id", upiVal);
+        settingsModal.classList.remove("open");
+        if (qrAttempt >= qrUrls.length) {
+          renderCleanQRFallback();
+        }
+        showToast(val || upiVal ? "Settings saved!" : "Settings cleared.");
+      });
+
+      /* ========================================================================
+         7. INITIAL RENDER ON LOAD
+         ======================================================================== */
+      renderSquad();
+      if (paymentRecords.length > 0) {
+        const latest = paymentRecords[paymentRecords.length - 1];
+        showGoldenBanner(latest.code, latest.savedFileName);
+      }
+      renderUnlockedViews();
+    })();
+  </script>
+</body>
+</html>
